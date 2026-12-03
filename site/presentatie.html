@@ -45,6 +45,9 @@ mark{background:transparent;color:inherit;border-radius:3px;transition:backgroun
 .ask{position:absolute;left:96px;bottom:80px;font-size:40px;font-family:Georgia,serif;color:var(--acc)}
 .more{position:absolute;right:112px;bottom:3px;font-size:14px;color:var(--soft)}
 /* chat */
+body{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.turn{display:none;position:fixed;left:0;right:0;bottom:0;background:#1d5c63;color:#fff;text-align:center;padding:10px;font:16px sans-serif;z-index:9}
+@media (orientation:portrait) and (max-width:700px){.turn{display:block}}
 .titlepage{padding:190px 96px 0}.titlepage h1{font-size:76px}.titlepage .rule{width:110px;margin:34px 0}.titlepage p{font-size:30px;line-height:1.45;color:var(--soft)}
 
 .intro{font-size:25px;line-height:1.4;color:var(--soft);margin-bottom:12px}
@@ -136,6 +139,7 @@ mark{background:transparent;color:inherit;border-radius:3px;transition:backgroun
 <ol class="steps"><li><b>Kies</b> één assistent en begin gratis</li><li><b>Vertel</b> wie je bent en wat je wilt</li><li><b>Controleer</b> alles en maak het eigen</li></ol>
 <div class="qr">QR-code<br>volgt</div><div class="ask">Vragen?</div></section>
 </div>
+<div class="turn">Draai je telefoon voor een groter beeld. Tik of veeg om verder te gaan.</div>
 <script>
 const S=[...document.querySelectorAll('.slide')],st=document.getElementById('stage');
 let n=0;S.forEach(x=>{if(!x.classList.contains('chat')&&!x.classList.contains('titlepage')&&x.id!='s-prompt'){const d=document.createElement('div');d.className='num';d.textContent=++n;x.appendChild(d)}});
@@ -246,7 +250,12 @@ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
 else if(key=='p')paused=!paused;
 else if(key=='r'&&S[i].dataset.sim){play(S[i],Math.max(k-1,0));k=Math.max(k,1)}
 else if(key=='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
-addEventListener('click',e=>e.clientX<innerWidth/4?prev():next());
+let tp=null,lastT=0;
+addEventListener('touchstart',e=>{tp=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+addEventListener('touchend',e=>{if(!tp)return;const t=e.changedTouches[0],dx=t.clientX-tp[0],dy=t.clientY-tp[1];tp=null;lastT=Date.now();
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}else if(Math.abs(dx)<15&&Math.abs(dy)<15){t.clientX<innerWidth/4?prev():next()}},{passive:true});
+addEventListener('click',e=>{if(Date.now()-lastT<600)return;e.clientX<innerWidth/4?prev():next()});
+document.body.style.cursor='pointer';
 function fit(){const f=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(-50%,-50%) scale(${f})`}
 addEventListener('resize',fit);fit();show();
 </script></body></html>
