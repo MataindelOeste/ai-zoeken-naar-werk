@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI als hulp bij je zoektocht</title>
+<style>
+:root{--bg:#faf8f4;--ink:#1f2a30;--soft:#5b676d;--acc:#1d5c63;--line:#ddd6ca}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1c1c1c;overflow:hidden;font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:var(--bg)}
+.slide{position:absolute;inset:0;padding:70px 96px;display:none}
+.slide.on{display:block}
+h1,h2{font-family:Georgia,Cambria,serif;font-weight:400;line-height:1.15}
+h1{font-size:52px}h2{font-size:48px}
+.rule{width:72px;height:4px;background:var(--acc);margin:22px 0 40px}
+.list{list-style:none}
+.list li{font-size:32px;line-height:1.35;padding:19px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+b{color:var(--acc)}
+.note{position:absolute;left:96px;bottom:40px;font-size:18px;color:var(--soft)}
+.num{position:absolute;right:40px;bottom:24px;font-size:16px;color:var(--soft)}
+/* prompt */
+#s-prompt{padding:38px 70px}
+#s-prompt h2{font-size:34px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 30px;font-size:21.5px;line-height:1.42;width:880px;height:576px}
+.card p{margin-bottom:11px}.card ul{margin:0 0 11px 24px}.card li{margin-bottom:3px}
+mark{background:transparent;color:inherit;border-radius:3px;transition:background .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.legend{position:absolute;left:982px;top:101px;width:230px;list-style:none}
+.legend li{font-size:23px;padding:14px 16px;margin-bottom:14px;border-left:8px solid;background:#fff;opacity:0;transition:opacity .4s}
+.legend small{display:block;font-size:16px;color:var(--soft);margin-top:4px}
+.legend .l1{border-color:#e9c46a}.legend .l2{border-color:#8ab6d6}.legend .l3{border-color:#a8c99a}.legend .l4{border-color:#e3a587}
+[data-k="1"] .l1,[data-k="2"] .l1,[data-k="2"] .l2,[data-k="3"] .l1,[data-k="3"] .l2,[data-k="3"] .l3,[data-k="4"] .legend li{opacity:1}
+[data-k="1"] .doel,[data-k="2"] .doel,[data-k="3"] .doel,[data-k="4"] .doel{background:#f8e7b4}
+[data-k="2"] .inhoud,[data-k="3"] .inhoud,[data-k="4"] .inhoud{background:#d3e6f3}
+[data-k="3"] .wens,[data-k="4"] .wens{background:#dbebd3}
+[data-k="4"] .werk{background:#f6d8c8}
+.tight{padding-top:52px}.tight .rule{margin:16px 0 18px}.tight .list li{font-size:28px;padding:13px 0}
+.tight .list.small li{font-size:23px;padding:8px 0}
+.quote{margin-top:22px;background:#eef2f1;border-left:6px solid var(--acc);padding:18px 26px;font-size:24px;line-height:1.4}.quote p+p{margin-top:8px}
+.dash{position:relative;margin-top:18px;height:190px}.loose,.dash table{position:absolute;inset:0 0 auto 0;transition:opacity .8s}
+.loose{background:#fff;border:1px dashed var(--soft);padding:20px 26px;font-size:23px;line-height:1.5}
+.dash table{border-collapse:collapse;width:100%;background:#fff;font-size:21px;opacity:0}.dash th,.dash td{text-align:left;padding:9px 18px;border-bottom:1px solid var(--line)}.dash th{background:var(--acc);color:#fff;font-weight:600}
+[data-k="1"] .dash table{opacity:1}[data-k="1"] .loose{opacity:0}
+.lead{font-family:Georgia,Cambria,serif;font-size:36px;line-height:1.35;margin-bottom:40px}
+.steps{margin-left:34px;font-size:30px;line-height:2}
+.qr{position:absolute;right:110px;top:300px;width:230px;height:230px;border:2px dashed var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;color:var(--soft)}
+.ask{position:absolute;left:96px;bottom:80px;font-size:40px;font-family:Georgia,serif;color:var(--acc)}
+.more{position:absolute;right:112px;bottom:3px;font-size:14px;color:var(--soft)}
+/* chat */
+.titlepage{padding:190px 96px 0}.titlepage h1{font-size:76px}.titlepage .rule{width:110px;margin:34px 0}.titlepage p{font-size:30px;line-height:1.45;color:var(--soft)}
+
+.intro{font-size:25px;line-height:1.4;color:var(--soft);margin-bottom:12px}
+.msg.file{white-space:normal;width:760px}.doc{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:6px}.ico{width:40px;height:50px;border-radius:5px;background:#2b579a;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}.doc strong{display:block;font-size:19px}.doc small{font-size:15px;color:var(--soft)}.dl{margin-left:auto;background:var(--acc);color:#fff;border-radius:7px;padding:9px 16px;font-size:18px;white-space:nowrap}
+.cvpage{padding:0}.side{position:absolute;left:70px;top:80px;width:430px}.side h2{font-size:40px}.side ul{list-style:none}.side li{font-size:23px;line-height:1.35;padding:14px 0;border-bottom:1px solid var(--line)}.sim{margin-top:30px;font-size:17px;color:var(--soft)}
+.paper{position:absolute;left:580px;top:22px;width:620px;height:676px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.14);padding:28px 42px;font-size:14.5px;line-height:1.4}.paper h3{font-family:Georgia,Cambria,serif;font-weight:400;font-size:30px}.role{font-size:17px;color:var(--acc)}.contact{font-size:13px;color:var(--soft);margin-top:3px}.paper h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:3px;margin:15px 0 7px}.paper ul{margin-left:18px}.paper ul.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.job{display:flex;justify-content:space-between;margin-top:5px}.job span{color:var(--soft)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grid div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:21px}.grid strong{display:block;color:var(--acc)}
+.msg.quiz{width:640px;white-space:normal}.q{font-weight:600;margin-bottom:6px}.opt{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 14px;margin-top:6px;font-size:20px}.opt.sel{background:var(--acc);border-color:var(--acc);color:#fff}.opt.sel::after{content:" ✓"}
+.msg.table{max-width:100%;width:100%;white-space:normal}.msg table{width:100%;border-collapse:collapse;background:#fff;margin-top:8px;font-size:19px}.msg th,.msg td{text-align:left;vertical-align:top;padding:8px 14px;border-bottom:1px solid var(--line)}.msg th{background:var(--acc);color:#fff;font-weight:600}.msg td:first-child{font-weight:600}.foot{white-space:pre-line;margin-top:10px}
+.msg.letter{max-width:100%;width:100%;background:#fff;border:1px solid var(--line);font-size:16.5px;line-height:1.28;padding:8px 28px;white-space:normal}.letter p{white-space:pre-line;margin-top:7px}
+
+.chat{padding:38px 96px}
+.chat h2{font-size:34px}
+.tag{position:absolute;right:96px;top:44px;font-size:17px;border:1.5px solid var(--soft);color:var(--soft);padding:5px 14px;border-radius:4px}
+.win{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:10px;height:574px;display:flex;flex-direction:column;overflow:hidden}
+.bar{padding:10px 24px;border-bottom:1px solid var(--line);font-size:17px;color:var(--soft)}
+.log{flex:1;min-height:0;overflow-y:auto!important;padding:18px 28px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.msg{flex-shrink:0;max-width:76%;font-size:21px;line-height:1.4;padding:12px 20px;border-radius:12px;white-space:pre-line}
+.msg span{display:block;font-size:14px;font-weight:600;margin-bottom:2px;color:var(--acc)}
+.me{align-self:flex-end;background:#e6eeee}.ai{align-self:flex-start;background:#f2efe8}
+.input{margin:0 20px 16px;border:1.5px solid var(--line);border-radius:10px;padding:12px 18px;font-size:20px;line-height:1.4;min-height:54px;white-space:pre-line;color:var(--ink)}
+.input:empty::before{content:"Typ hier je bericht…";color:#9aa2a6}
+@media print{@page{size:1280px 720px;margin:0}html,body{overflow:visible;height:auto;background:#fff}
+#stage{position:static;transform:none!important;height:auto}.slide{display:block;position:relative;width:1280px;height:720px;break-after:page;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><div id="stage">
+
+<section class="slide titlepage"><h1>Slimmer zoeken<br>naar werk met AI</h1><div class="rule"></div><p>Van profiel tot sollicitatiebrief:<br>zo gebruik je AI als hulp bij je zoektocht</p></section>
+
+<section class="slide" data-steps="0">
+<h1>AI als hulp bij je zoektocht</h1><div class="rule"></div>
+<ul class="list">
+<li><b>4 bekende assistenten:</b> ChatGPT · Gemini · Copilot · Claude</li>
+<li><b>Kies er één</b> en leer die goed kennen</li>
+<li><b>Begin gratis,</b> upgrade pas als je tegen limieten aanloopt</li>
+<li><b>Bescherm je gegevens:</b> geen ID-bewijs, haal persoonsgegevens van je cv en check je privacy-instellingen</li>
+<li><b>Controleer altijd:</b> AI kan fouten maken</li>
+</ul></section>
+
+<section class="slide" data-steps="0">
+<h2>Voorbeeld: Cindy</h2><div class="rule"></div>
+<ul class="list">
+<li>58 jaar</li>
+<li>Administratief medewerker bij een grote verzekeraar</li>
+<li>Functie overtallig geworden</li>
+<li>Is goed in administratie, maar wil meer <b>persoonlijk klantcontact,</b> geen sales</li>
+</ul></section>
+
+<section class="slide tight"><h2>Hoe begint Cindy?</h2><div class="rule"></div>
+<ul class="list"><li><b>Open een nieuwe chat,</b> of een project als jouw assistent dat heeft</li>
+<li><b>Vertel in je startprompt wie je bent:</b>
+<div class="grid"><div><strong>Wie ben je?</strong>Werkervaring en opleiding</div><div><strong>Wat kun je goed?</strong>Kwaliteiten, met voorbeelden</div><div><strong>Wat wil je?</strong>En wat juist niet</div><div><strong>Wat vind je belangrijk?</strong>Sfeer, uren, reisafstand, arbeidsvoorwaarden</div></div></li>
+<li><b>Laat je interviewen:</b> één vraag tegelijk, en zeg waarom</li>
+<li><b>Praat verder:</b> vul aan, stel vragen en verbeter</li></ul>
+<div class="note">Prompt = het bericht of de opdracht die je aan de assistent geeft.</div></section>
+
+<section class="slide" id="s-prompt" data-steps="4" data-k="0">
+<h2>Voorbeeld: zo begon deze presentatie</h2>
+<div class="card"><p><mark class="doel">Ja, ik wil als vrijwilliger bij een banenmarkt een presentatie maken over de mogelijkheden van zoeken voor werk met AI.</mark> Deze presentatie wil ik opdelen in drie tot vier delen. <mark class="wens">Belangrijk voor mij is hierbij dat het niet alleen is toegespitst op Claude, maar juist ook op de andere gratis toegankelijke agents zoals ChatGPT, Gemini en Copilot</mark></p><ul><li><mark class="inhoud">Wat is AI - status AI - welke bekende agents zijn er - kosten - gratis vs paid etc, voordelen, nadelen.</mark></li><li><mark class="inhoud">Hoe kan je AI gebruiken in je zoektocht naar een nieuwe baan. Profilering, zoeken, cv maken, motivatiebrief, vacatures checken etc.</mark></li><li><mark class="inhoud">Hoe doe je dat? Simpele uitleg over werking - chats / artifacts / projecten afhankelijk van de agent etc. Tevens easy to use starting prompts.</mark></li><li><mark class="inhoud">AI voor gevorderden - MCP's - artifacts, dashboards etc.</mark></li></ul><p><mark class="wens">Ik wil in deze presentatie een aantal voorbeelden kunnen geven en het liefst het proces ook geanimeerd weergeven - is dat mogelijk of kost dat heel veel tokens?</mark></p><p><mark class="werk">Hoe zullen we dit aanpakken? Hoofdstuk voor hoofdstuk afgaan?</mark></p></div>
+<ul class="legend">
+<li class="l1">Doel<small>Wat wil ik bereiken?</small></li>
+<li class="l2">Inhoud<small>Wat moet erin?</small></li>
+<li class="l3">Wensen<small>Wat vind ik belangrijk?</small></li>
+<li class="l4">Werkwijze<small>Hoe pakken we het aan?</small></li>
+</ul></section>
+
+<section class="slide chat" data-sim="start" data-steps="1"><h2>Cindy gaat aan de slag</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Nieuwe chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide tight"><h2>Ontdek wat bij je past</h2><div class="rule"></div><p class="intro">Nu de assistent je kent, gaan we verder in dezelfde chat.</p><ul class="list"><li><b>Deel je cv,</b> zonder persoonsgegevens</li><li><b>Beantwoord vervolgvragen</b> over wat in je cv staat</li><li><b>Vraag om een korte quiz:</b> wat trekt je aan in werk?</li><li><b>Krijg advies:</b> passende functies, wat je nog mist en zoektermen</li></ul></section>
+<section class="slide chat" data-sim="past" data-steps="2"><h2>Ontdek wat bij je past</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Zelfde chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide tight"><h2>Van twijfel naar troef</h2><div class="rule"></div><p class="intro">Waar maak jij je zorgen over? Bijvoorbeeld je leeftijd, weinig ervaring, veel losse contracten of lang niet gewerkt.</p><ul class="list"><li><b>Benoem je zorg</b> eerlijk tegen de assistent</li><li><b>Zoek wat ertegenover staat,</b> met voorbeelden uit je eigen verhaal</li><li><b>Bereid je voor</b> op twijfels van een werkgever</li><li><b>Maak er je eigen woorden van</b> voor je brief en gesprek</li></ul></section>
+<section class="slide chat" data-sim="kracht" data-steps="1"><h2>Van twijfel naar troef</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Zelfde chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide tight"><h2>Past deze vacature?</h2><div class="rule"></div><ul class="list"><li>Wat past, en waarom?</li><li><b>Jouw zwakke punten:</b> wat mis je?</li><li><b>Zwakke punten van de vacature:</b> wat is vaag, ontbreekt of botst met je wensen?</li><li>Welke vragen stel je de werkgever?</li><li><b>Eerlijk advies:</b> wel of niet solliciteren?</li></ul></section>
+<section class="slide chat" data-sim="vac" data-steps="1"><h2>AI als buddy: de vacature</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Zelfde chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide tight"><h2>Cv en motivatiebrief op maat</h2><div class="rule"></div><ul class="list"><li><b>Laat je eerst vragen stellen:</b> waarom deze werkgever, en welk voorbeeld past bij jou?</li><li><b>Jij levert de feiten,</b> AI helpt ze sterk te verwoorden</li><li><b>Vraag om een cv</b> dat is aangepast op de vacature</li><li><b>Controleer alles:</b> klopt het, en herken je jezelf erin?</li></ul></section>
+<section class="slide chat" data-sim="cv" data-steps="1"><h2>AI als buddy: cv en brief</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Zelfde chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide cvpage"><div class="side"><h2>Het resultaat:<br>Cindy’s cv</h2><div class="rule"></div><ul><li><b>Profiel</b> gericht op de vacature</li><li><b>Relevante ervaring</b> vooraan</li><li><b>Contactgegevens</b> voeg je zelf pas na afloop toe</li></ul><div class="sim">Voorbeeld (simulatie)</div></div>
+<div class="paper"><h3>Cindy [achternaam]</h3><div class="role">Receptionist · gastvrij en zorgvuldig</div><div class="contact">[woonplaats] · [telefoonnummer] · [e-mailadres]</div>
+<h4>Profiel</h4><p>Gastvrije en nauwkeurige professional met ruim twintig jaar administratieve ervaring. Maakt de stap naar werk met persoonlijk contact. Blijft geduldig, ook als een gesprek lastig is, en ontvangt als vrijwilliger bezoekers in een buurthuis.</p>
+<h4>Sterke punten voor de receptie</h4><ul class="cols"><li>Bezoekers welkom heten</li><li>Rustig en goed luisteren</li><li>Zorgvuldig werken</li><li>Geduldig uitleggen</li></ul>
+<h4>Relevante ervaring</h4><div class="job"><strong>Vrijwilliger · buurthuis</strong><span>[periode]</span></div><ul><li>Ontvangt bezoekers en brengt nieuwkomers in contact met anderen</li></ul>
+<div class="job"><strong>Administratief medewerker · grote verzekeraar</strong><span>[periode]</span></div><ul><li>Werkte nauwkeurig in een administratieve functie</li><li>Werkte nieuwe collega’s in</li><li>Werd vaak gevraagd te helpen bij boze klanten aan de telefoon</li></ul>
+<h4>Opleiding</h4><div class="job"><strong>Mbo, administratie</strong><span>[jaar]</span></div>
+<h4>Beschikbaarheid</h4><p>32 uur per week</p></div></section>
+<section class="slide tight"><h2>Een stap verder</h2><div class="rule"></div>
+<ul class="list small"><li><b>Overzicht:</b> houd je sollicitaties bij in een tabel of dashboard</li><li><b>Maken:</b> bouw iets dat je kunt bewaren, aanpassen of delen (bij Claude heet dat een <i>artifact</i>)</li><li><b>Koppelen:</b> verbind je assistent met andere apps, zoals je mail of agenda</li><li><b>MCP:</b> een soort universele stekker tussen AI en andere apps</li><li><b>Agent:</b> laat AI taken uit handen nemen, bijvoorbeeld nieuwe vacatures zoeken of je overzicht bijhouden</li><li><b>Let op:</b> met een koppeling geef je mogelijk toegang tot persoonlijke gegevens</li></ul>
+</section>
+<section class="slide chat" data-sim="dash" data-steps="1"><h2>Een stap verder: je overzicht</h2><div class="tag">Simulatie</div><div class="win"><div class="bar">Nieuwe chat</div><div class="log"></div><div class="input"></div></div></section>
+<section class="slide"><h2>Nu jij</h2><div class="rule"></div><p class="lead">AI helpt je zoeken en schrijven,<br>maar jij houdt de regie.</p>
+<ol class="steps"><li><b>Kies</b> één assistent en begin gratis</li><li><b>Vertel</b> wie je bent en wat je wilt</li><li><b>Controleer</b> alles en maak het eigen</li></ol>
+<div class="qr">QR-code<br>volgt</div><div class="ask">Vragen?</div></section>
+</div>
+<script>
+const S=[...document.querySelectorAll('.slide')],st=document.getElementById('stage');
+let n=0;S.forEach(x=>{if(!x.classList.contains('chat')&&!x.classList.contains('titlepage')&&x.id!='s-prompt'){const d=document.createElement('div');d.className='num';d.textContent=++n;x.appendChild(d)}});
+const start=[
+['me',"Ik zoek nieuw werk en wil dat je mij daarbij helpt.\nMijn laatste werk: administratief medewerker bij een verzekeraar.\nIk zoek: werk met persoonlijk klantcontact.\nIk wil niet: in de sales.\nStel mij vragen om mijn kwaliteiten, zwakke punten, wensen en eisen in kaart te brengen. Dan kun je later beoordelen welk werk en welke vacatures bij mij passen. Stel één vraag tegelijk. Wees eerlijk en verzin niets."],
+['ai',"Goed plan. Ik breng eerst in kaart wie je bent en wat je zoekt. Ik stel je steeds één vraag.\n\nVraag 1: Welke werkervaring en opleiding heb je?"],
+['me',"Ik heb ruim 20 jaar administratief werk gedaan, vooral bij de verzekeraar. Ik heb een mbo-opleiding in de administratie."],
+['ai',"Vraag 2: Waar ben je goed in? Geef ook een voorbeeld."],
+['me',"Ik werk nauwkeurig en ik heb geduld. Als een klant boos aan de telefoon was, vroegen collega's vaak of ik wilde helpen."],
+['ai',"Vraag 3: Wat vind je lastig, of waarin heb je nog weinig ervaring?"],
+['me',"Ik heb nooit officieel aan een balie gewerkt. En aan nieuwe computersystemen moet ik even wennen."],
+['ai',"Vraag 4: Heb je buiten je werk ervaring met persoonlijk contact?"],
+['me',"Ja, ik ben vrijwilliger in een buurthuis. Daar ontvang ik de bezoekers."],
+['ai',"Vraag 5: Wat vind je belangrijk in je nieuwe werk?"],
+['me',"Zinvol werk en een fijn team."],
+['ai',"Vraag 6: Welke eisen heb je, bijvoorbeeld voor uren en reisafstand?"],
+['me',"32 uur per week en dicht bij huis."],
+['ai',"Dank je. Dit heb ik tot nu toe in kaart gebracht:\n• Ervaring: ruim 20 jaar administratie, mbo\n• Kwaliteiten: nauwkeurig, geduldig, helpt bij lastige gesprekken\n• Aandachtspunten: geen officiële balie-ervaring, wennen aan nieuwe systemen\n• Pluspunt: ontvangt bezoekers in een buurthuis\n• Wensen: persoonlijk contact, zinvol werk, fijn team\n• Eisen: 32 uur, dicht bij huis, geen sales\n\nKlopt dit, en wil je iets aanpassen of toevoegen? Is er nog iets belangrijks om te weten of mee te wegen bij vacatures, zoals arbeidsvoorwaarden?"],
+['me',"Het klopt. Ik wil nog toevoegen: pensioen, reiskostenvergoeding en mogelijkheden voor scholing vind ik belangrijk."]];
+
+const past=[
+[['ai',"Dank je, ik neem dit mee. Upload nu je meest recente cv. Haal eerst je persoonsgegevens eruit, zoals je adres, telefoonnummer en geboortedatum."],
+ ['me',"📎 cv zonder persoonsgegevens"]],
+[['ai',"Ik heb je cv gelezen. Ik zie iets wat je nog niet noemde: je hebt nieuwe collega’s ingewerkt. Hoe vond je dat?"],
+ ['me',"Heel leuk. Ik nam de tijd om alles rustig uit te leggen."],
+ ['ai',"Dank je, dat is waardevol. Wat wil je nu als volgende stap doen?"]],
+[['me',"Ik weet nog niet goed welke functie bij mij past. Maak een korte quiz met 4 keuzevragen, één voor één, om te ontdekken wat mij aantrekt in werk. Geef daarna pas je advies."],
+ ['ai',"Goed idee. Kies steeds wat het beste bij je past. Er zijn geen foute antwoorden."],
+ ['quiz',{q:"1. Wat trekt je meer?",o:["A. Bezoekers ontvangen en op weg helpen","B. Mensen langere tijd begeleiden"],c:0}],
+ ['quiz',{q:"2. Welke werkdag past bij je?",o:["A. Duidelijke taken en een vast ritme","B. Elke dag iets heel anders"],c:0}]],
+[['quiz',{q:"3. Waar voel je je prettig?",o:["A. Tijd en aandacht voor elke persoon","B. Een drukke plek met een hoog tempo"],c:0}],
+ ['quiz',{q:"4. Wat geeft je de meeste voldoening?",o:["A. Iemand geruststellen of helpen","B. Doelen halen en resultaten tellen"],c:0}]],
+[['ai',"Dank je, de quiz is klaar. Je kiest steeds voor aandacht, vaste taken en mensen helpen."],
+ ['table',{i:"Nu heb ik genoeg informatie. Deze functies kunnen bij je passen:",h:["Functie","Waarom","Wat mis je nog?"],
+ r:[["Receptionist in de zorg","Mensen ontvangen met aandacht","Officiële balie-ervaring"],["Baliemedewerker gemeente","Nauwkeurig, rustig bij vragen","Kennis van gemeentezaken"],["Gastvrouw bibliotheek of museum","Welkom heten en wegwijs maken","Kennis van het aanbod"]],
+ f:"Zoek ook op: receptionist, medewerker publieksbalie, gastvrouw.\nSpreekt dit je aan, of mis je iets?"}]]];
+const kracht=[
+[['me',"Ja, dit spreekt me aan, vooral receptionist. Maar ik ben 58. Ik ben bang dat een werkgever liever iemand kiest die jonger is."],
+ ['ai',"Die zorg begrijp ik. Je ervaring kan juist een sterk punt zijn, als je laat zien wat je ermee kunt. Zullen we dat samen uitwerken?"]],
+[['me',"Ja, graag. Ik ben 58 en wil mijn ervaring als sterk punt laten zien. Welke sterke punten heb ik door mijn ervaring? Geef bij elk punt een voorbeeld uit mijn antwoorden."],
+ ['table',{i:"Zo wordt jouw ervaring een kracht:",h:["Wat je deed","Jouw kwaliteit","In je nieuwe werk"],
+ r:[["Hielp bij boze klanten","Rustig en goed luisteren","Spanning aan de balie wegnemen"],["Werkte nieuwe collega’s in","Geduldig uitleggen","Bezoekers helder op weg helpen"],["Ruim 20 jaar administratie","Nauwkeurig werken","Afspraken en gegevens kloppen"],["Vrijwilliger in buurthuis","Mensen welkom heten","Een goede eerste indruk"]],f:""}]],
+[['me',"Welke twijfels kan een werkgever hebben, en hoe reageer ik daar eerlijk op?"],
+ ['table',{i:"Bereid je hierop voor:",h:["Mogelijke twijfel","Jouw eerlijke antwoord"],
+ r:[["Kan ze nieuwe systemen leren?","“Ik heb even tijd nodig. Met uitleg en oefening wil ik het goed leren.”"],["Ze heeft geen balie-ervaring","“Niet officieel. In het buurthuis ontvang ik wel bezoekers.”"],["Wil ze nog veranderen?","“Ja, ik kies bewust voor werk met persoonlijk contact.”"]],f:""}]],
+[['ai',"Eén zin voor je gesprek:\n“Mijn ervaring helpt mij om rustig te blijven, goed te luisteren en zorgvuldig te werken. Die kwaliteiten wil ik nu aan de balie inzetten.”\n\nHerken je jezelf hierin? Pas het gerust aan."],
+ ['me',"Bijna. Ik wil er ook in hebben dat ik graag mensen help."],
+ ['ai',"“Ik help graag mensen. Door mijn ervaring blijf ik rustig, luister ik goed en werk ik zorgvuldig. Dat wil ik nu aan de balie inzetten.”"]]];
+const vac=[
+[['me',"Past deze vacature bij mij? www.voorbeeld.nl/receptionist\nVertel eerlijk wat goed past, wat mijn zwakke punten zijn, wat de zwakke punten van de vacature zijn en of je mij aanraadt te solliciteren. Kun je de link niet lezen? Zeg dat dan en ga niet raden."],
+ ['ai',"Ik heb de vacature gelezen: receptionist bij Zorgcentrum A.\n\nWat goed past:\n• Bezoekers ontvangen: dat doe je al in het buurthuis\n• Rustig blijven in lastige gesprekken\n• Nauwkeurig afspraken en gegevens verwerken"]],
+[['ai',"Jouw zwakke punten voor deze functie:\n• Je hebt nog niet officieel aan een balie gewerkt\n• De vacature vraagt een afsprakensysteem dat je niet hebt genoemd. Je gaf aan dat je even moet wennen aan nieuwe systemen"]],
+[['ai',"Zwakke punten van de vacature:\n• Er staat geen salaris bij\n• ‘Flexibele inzet’ is vaag: ook avonden of weekenden?\n• 24 tot 32 uur: 32 uur is niet zeker\n• Niets over pensioen, reiskosten of scholing"]],
+[['ai',"Mijn advies: solliciteer, maar vraag eerst of dit klopt met je eisen.\nVraag naar:\n1. Salaris, pensioen en reiskosten\n2. Werktijden en of 32 uur mogelijk is\n3. Inwerken en training in het systeem\n\nJij beslist. Controleer de vacature ook zelf."]]];
+const cv=[
+[['me',"Ik wil solliciteren. Help me met mijn cv en motivatiebrief voor deze vacature. Gebruik het cv dat ik heb gedeeld. Stel eerst vragen. Neem mijn antwoorden niet letterlijk over, maar verwoord ze professioneel, zonder feiten te veranderen of iets te verzinnen."],
+ ['ai',"Graag. Een goede brief laat zien waarom jij bij deze werkgever past.\n\nVraag 1: Waarom spreekt juist Zorgcentrum A je aan?"],
+ ['me',"Ik woon in de buurt en was er op de open dag. Een medewerker nam rustig de tijd voor een bezoeker die de weg kwijt was. Zo wil ik ook werken."]],
+[['ai',"Dat is een mooie, persoonlijke reden.\n\nVraag 2: Vertel over een moment waarop jij voor iemand het verschil maakte."],
+ ['me',"In het buurthuis stond een man te twijfelen bij de deur. Ik liep naar hem toe, schonk koffie in en stelde hem aan anderen voor. Nu komt hij elke week."]],
+[['ai',"Mooi voorbeeld. Ik heb je cv aangepast op deze vacature: een profiel bovenaan, je relevante ervaring vooraan en je vrijwilligerswerk duidelijk in beeld."],
+ ['file',{n:"CV_Cindy_receptionist.docx",d:"Aangepast op: receptionist, Zorgcentrum A"}],
+ ['ai',"En hier is je motivatiebrief. Lees cv en brief goed na: klopt alles en herken je jezelf erin?"],
+ ['letter',"Onderwerp: Sollicitatie receptionist – een warm welkom met oog voor detail\n\nGeachte heer, mevrouw,\n\nTijdens uw open dag viel mij op hoe zorgzaam er met bezoekers wordt omgegaan. Een van uw medewerkers nam alle rust om iemand die de weg zocht verder te helpen. Die oprechte aandacht, waardoor een bezoeker zich gezien voelt, past precies bij hoe ik wil werken. Als buurtgenoot draag ik daar graag als receptionist aan bij.\n\nAls vrijwilliger in een buurthuis weet ik hoeveel een persoonlijk welkom kan betekenen. Toen een man bij de deur twijfelde om binnen te komen, hielp ik hem over die drempel: met een kop koffie en een kennismaking met anderen. Inmiddels is hij er elke week.\n\nDaarnaast breng ik ruim twintig jaar administratieve ervaring mee, grotendeels bij een grote verzekeraar. Zorgvuldigheid hoort bij mijn manier van werken en ik heb nieuwe collega’s ingewerkt. Bij lastige telefoongesprekken met boze klanten wisten collega’s mij vaak te vinden.\n\nEen officiële baliefunctie is een nieuwe uitdaging voor mij. Wat ik meebreng, zijn geduld, nauwkeurigheid en ervaring met mensen. Uw systemen maak ik mij met uitleg en oefening graag eigen.\n\nIn een persoonlijk gesprek vertel ik u graag meer. Ik kijk ernaar uit kennis te maken.\n\nMet vriendelijke groet,\nCindy"]]];
+const dash=[
+[['me',"Kun je voor mij bijhouden waar ik heb gesolliciteerd en wat de status is? Zorgcentrum A, receptionist: brief verstuurd, maandag nabellen. Gemeente B, baliemedewerker: brief verstuurd. Organisatie C, gastvrouw: brief nog niet af."],
+ ['table',{i:"Natuurlijk. Dit is je overzicht:",h:["Werkgever","Functie","Status","Volgende stap"],r:[["Zorgcentrum A","Receptionist","Verstuurd","Maandag nabellen"],["Gemeente B","Baliemedewerker","Verstuurd","Reactie afwachten"],["Organisatie C","Gastvrouw","Concept","Brief afmaken"]],f:"Meld nieuws in deze chat, dan werk ik het overzicht bij."}]],
+[['me',"Gemeente B heeft gebeld. Ik mag donderdag op gesprek!"],
+ ['table',{i:"Goed nieuws! Het bijgewerkte overzicht:",h:["Werkgever","Functie","Status","Volgende stap"],r:[["Gemeente B","Baliemedewerker","Gesprek donderdag","Gesprek voorbereiden"],["Zorgcentrum A","Receptionist","Verstuurd","Maandag nabellen"],["Organisatie C","Gastvrouw","Concept","Brief afmaken"]],f:"Zullen we het gesprek samen oefenen?"}]]];
+const one=a=>[a.flat()];
+const SIM={start:[start],past:[past.slice(0,2).flat(),past.slice(2).flat()],kracht:one(kracht),vac:one(vac),cv:one(cv),dash:one(dash)};
+let i=0,k=0,run=0,busy=false,paused=false;
+const el=(x,c)=>x.querySelector(c);
+function trim(log,t){const d=t&&t.parentNode;log.scrollTop=d&&d.offsetHeight>log.clientHeight-30?d.offsetTop-log.offsetTop-12:log.scrollHeight}
+function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function bubble(log,w){const d=mk('div','msg '+(w=='me'?'me':'ai'));d.appendChild(mk('span',null,w=='me'?'Cindy':'AI-assistent'));const t=document.createTextNode('');d.appendChild(t);log.appendChild(d);return t}
+function rich(t,w,x){const d=t.parentNode,parts=[];d.classList.add(w);t.textContent='';
+ if(w=='file'){const c=mk('div','doc');c.appendChild(mk('div','ico','W'));const m=mk('div');m.appendChild(mk('strong',null,x.n));m.appendChild(mk('small',null,x.d));c.appendChild(m);c.appendChild(mk('div','dl','⬇ Download je cv'));d.appendChild(c);return parts}
+ if(w=='quiz'){d.appendChild(mk('div','q',x.q));x.o.forEach(o=>d.appendChild(mk('div','opt',o)))}
+ else{d.appendChild(mk('div',null,x.i));const tb=mk('table');[x.h,...x.r].forEach((r,n)=>{const tr=mk('tr');r.forEach(c=>tr.appendChild(mk(n?'td':'th',null,c)));tb.appendChild(tr);if(n)parts.push(tr)});d.appendChild(tb);if(x.f){const f=mk('div','foot',x.f);d.appendChild(f);parts.push(f)}}
+ return parts}
+const pick=(t,x)=>t.parentNode.querySelectorAll('.opt')[x.c].classList.add('sel');
+function letter(t,x){t.parentNode.classList.add('letter');t.textContent='';x.split('\n\n').forEach(p=>t.parentNode.appendChild(mk('p',null,p)))}
+function history(name){if(name=='dash')return [];const keys=Object.keys(SIM);return keys.slice(0,keys.indexOf(name)).flatMap(x=>SIM[x].flat())}
+function render(sl,upto){run++;busy=false;paused=false;const log=el(sl,'.log');log.innerHTML='';el(sl,'.input').textContent='';
+ history(sl.dataset.sim).concat(SIM[sl.dataset.sim].slice(0,upto).flat()).forEach(([w,x])=>{const t=bubble(log,w);if(w=='letter')letter(t,x);else if(typeof x=='string')t.textContent=x;else if(typeof x!='string'){rich(t,w,x);if(w=='quiz')pick(t,x)}trim(log,t)})}
+async function play(sl,seg){render(sl,seg);const me=++run;busy=true;const log=el(sl,'.log'),inp=el(sl,'.input');
+const wait=async ms=>{await new Promise(r=>setTimeout(r,ms*0.87));while(paused&&me==run)await new Promise(r=>setTimeout(r,100));if(me!=run)throw 0};
+try{for(const [w,x] of SIM[sl.dataset.sim][seg]){
+ if(w=='me'){await wait(800);for(let c=0;c<x.length;c+=2){inp.textContent=x.slice(0,c+2);inp.scrollTop=1e4;await wait(42)}await wait(1100);inp.textContent='';const t=bubble(log,w);t.textContent=x;trim(log,t)}
+ else if(w=='quiz'){await wait(900);const t=bubble(log,w);rich(t,w,x);trim(log,t);await wait(3500);pick(t,x);await wait(1500)}
+ else if(w=='file'){await wait(900);const t=bubble(log,w);rich(t,w,x);trim(log,t);await wait(3500)}
+ else if(w=='table'){await wait(700);const t=bubble(log,w);t.textContent='…';trim(log,t);await wait(1300);const ps=rich(t,w,x);ps.forEach(p=>p.style.visibility='hidden');trim(log,t);for(const p of ps){await wait(1600);p.style.visibility=''}await wait(3500)}
+ else if(w=='letter'){await wait(700);const t=bubble(log,w);letter(t,x);log.scrollTop=t.parentNode.offsetTop-log.offsetTop-12;await wait(1500)}
+ else{await wait(700);const t=bubble(log,w);t.textContent='…';trim(log,t);await wait(1300);const a=x.split(/(?<=\s)/);t.textContent='';for(const p of a){t.textContent+=p;trim(log,t);await wait(120)}await wait(Math.min(1800+x.length*8,4500))}
+}busy=false}catch(e){}}
+function show(){S.forEach((s,m)=>s.classList.toggle('on',m==i));const s=S[i];if(s.hasAttribute('data-k'))s.dataset.k=k}
+const steps=s=>+(s.dataset.steps||0);
+function next(){const s=S[i];
+ if(s.dataset.sim){if(busy){render(s,k);return}if(k<steps(s)){play(s,k++);return}}
+ else if(k<steps(s)){k++;show();return}
+ if(i<S.length-1){i++;k=0;run++;busy=false;show();if(S[i].dataset.sim)render(S[i],0)}}
+function prev(){const s=S[i];
+ if(k>0){k--;s.dataset.sim?render(s,k):show();return}
+ if(i>0){i--;k=steps(S[i]);show();if(S[i].dataset.sim)render(S[i],k)}}
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+else if(key=='p')paused=!paused;
+else if(key=='r'&&S[i].dataset.sim){play(S[i],Math.max(k-1,0));k=Math.max(k,1)}
+else if(key=='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',e=>e.clientX<innerWidth/4?prev():next());
+function fit(){const f=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(-50%,-50%) scale(${f})`}
+addEventListener('resize',fit);fit();show();
+</script></body></html>
